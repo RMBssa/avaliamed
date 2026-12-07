@@ -149,6 +149,18 @@ MUDANCAS_REG = [
 
 PONTOS_TOTAIS = 36
 SEMANAS = 10
+# Burndown realizado, registrado ao fim de cada iteração (informado pelo integrante em 07/12/2026).
+# semana -> (pontos restantes, marco). Semanas sem medição ficam vazias; o gráfico liga os pontos medidos.
+REALIZADO = {
+    0: (36, "Início"),
+    4: (23, "Fim da Iteração 1 (31/10): US-01, US-02, US-03, US-06 = 13 pts"),
+    8: (5, "Fim da Iteração 2 (28/11): US-04, US-05, US-07, T-01 = 18 pts"),
+    9: (0, "Fim da Iteração 3 (05/12): T-02, T-03 = 5 pts"),
+}
+HORAS_REAIS = 72          # horas dedicadas no total, informadas pelo integrante
+SEMANA_REFERENCIA = 9     # fim da Iteração 3
+REPOSITORIO = "https://github.com/RMBssa/avaliamed"
+NA_DEFESA = "Preenchido pelo patrocinador na defesa final"
 
 LICOES = [
     ("O que funcionou", "Escrever as regras de negócio como funções puras na camada de serviços permitiu 100% de cobertura nelas e refatorar sem medo."),
@@ -305,12 +317,13 @@ def gerar_planilha(linhas_cpm, fim):
     for m in MUDANCAS_REG:
         ws.append(m)
 
-    # A11 — burndown (planejado por fórmula; realizado a preencher) e valor agregado
+    # A11 — burndown (planejado por fórmula; realizado medido ao fim de cada iteração) e valor agregado
     ws = wb.create_sheet("A11_Burndown_EVM")
     ws["A1"] = f"A11 · Burndown ({PONTOS_TOTAIS} pontos, {SEMANAS} semanas) e valor agregado"
     ws["A1"].font = Font(bold=True, size=14, color="1F3864")
-    ws["A2"] = "Coluna 'Realizado' (amarela): pontos restantes no fim de cada semana, lidos do quadro Kanban. A última semana já registra o estado real da release (0)."
-    ws.append(["Semana", "Data (fim)", "Planejado (ideal)", "Realizado (restante)"])
+    ws["A2"] = ("Realizado: pontos restantes medidos ao fim de cada iteração (quadro Kanban). "
+                "Semanas sem medição ficam vazias; o gráfico liga os pontos medidos.")
+    ws.append(["Semana", "Data (fim)", "Planejado (ideal)", "Realizado (restante)", "Marco"])
     for c in ws[3]:
         c.font = Font(bold=True, color="FFFFFF")
         c.fill = AZUL
@@ -320,31 +333,28 @@ def gerar_planilha(linhas_cpm, fim):
         ws[f"B{r}"] = INICIO + timedelta(days=7 * s - 3 if s else 0)
         ws[f"B{r}"].number_format = "DD/MM/YYYY"
         ws[f"C{r}"] = f"=ROUND({PONTOS_TOTAIS}-{PONTOS_TOTAIS}/{SEMANAS}*A{r},1)"
-        if s == 0:
-            ws[f"D{r}"] = PONTOS_TOTAIS
-        elif s == SEMANAS:
-            ws[f"D{r}"] = 0
-        else:
-            ws[f"D{r}"].fill = AMARELO
+        if s in REALIZADO:
+            ws[f"D{r}"], ws[f"E{r}"] = REALIZADO[s]
     ultima = 4 + SEMANAS
     graf = LineChart()
+    graf.display_blanks = "span"
     graf.title = "Burndown — AvaliaMed v1.0"
     graf.y_axis.title = "Pontos restantes"
     graf.x_axis.title = "Semana"
     graf.add_data(Reference(ws, min_col=3, min_row=3, max_col=4, max_row=ultima), titles_from_data=True)
     graf.set_categories(Reference(ws, min_col=1, min_row=4, max_row=ultima))
     graf.height, graf.width = 8, 16
-    ws.add_chart(graf, "F3")
+    ws.add_chart(graf, "G3")
 
     base = ultima + 3
     ws[f"A{base}"] = "Valor agregado (em pontos; 1 ponto ≈ 2 h de esforço)"
     ws[f"A{base}"].font = Font(bold=True)
     evm = [
         ("BAC (orçamento no término, pontos)", PONTOS_TOTAIS),
-        ("Semana de referência", PREENCHER),
+        ("Semana de referência (fim da Iteração 3)", SEMANA_REFERENCIA),
         ("PV — valor planejado até a semana", f"=ROUND({PONTOS_TOTAIS}/{SEMANAS}*B{base + 2},1)"),
-        ("EV — valor agregado (pontos concluídos)", PREENCHER),
-        ("AC — custo real (horas gastas ÷ 2)", PREENCHER),
+        ("EV — valor agregado (pontos concluídos)", PONTOS_TOTAIS - REALIZADO[SEMANA_REFERENCIA][0]),
+        (f"AC — custo real ({HORAS_REAIS} h ÷ 2)", HORAS_REAIS / 2),
         ("SPI = EV/PV (<1 atrasado)", f'=IFERROR(B{base + 4}/B{base + 3},"")'),
         ("CPI = EV/AC (<1 acima do custo)", f'=IFERROR(B{base + 4}/B{base + 5},"")'),
         ("EAC = BAC/CPI", f'=IFERROR(B{base + 1}/B{base + 7},"")'),
@@ -354,17 +364,23 @@ def gerar_planilha(linhas_cpm, fim):
         ws[f"B{base + i}"] = val
         if val == PREENCHER:
             ws[f"B{base + i}"].fill = AMARELO
+        if rot.startswith(("SPI", "CPI", "EAC")):
+            ws[f"B{base + i}"].number_format = "0.00"
     ws.column_dimensions["A"].width = 42
     ws.column_dimensions["B"].width = 14
     ws.column_dimensions["C"].width = 16
     ws.column_dimensions["D"].width = 20
+    ws.column_dimensions["E"].width = 58
 
     ws = aba(wb, "A12_Encerramento", "A12 · Encerramento: aceite e lições aprendidas", ["Tipo", "Registro"], LICOES, [24, 110])
     ws.append([])
-    for rot in ["Release entregue", "Repositório", "Data do aceite", "Aceite do patrocinador (Prof. Uender Amaral)", "Observações do patrocinador"]:
-        ws.append([rot, "v1.0.0" if rot == "Release entregue" else PREENCHER])
-        if rot != "Release entregue":
-            ws.cell(row=ws.max_row, column=2).fill = AMARELO
+    for rot, valor in [("Release entregue", "v1.0.0 — https://github.com/RMBssa/avaliamed/releases/tag/v1.0.0"),
+                       ("Repositório", REPOSITORIO),
+                       ("Quadro Kanban", "https://github.com/users/RMBssa/projects/1"),
+                       ("Data do aceite", NA_DEFESA),
+                       ("Aceite do patrocinador (Prof. Uender Amaral)", NA_DEFESA),
+                       ("Observações do patrocinador", NA_DEFESA)]:
+        ws.append([rot, valor])
 
     destino = PASTA / "Kit_Artefatos_AvaliaMed.xlsx"
     wb.save(destino)
@@ -462,7 +478,24 @@ pessoa; o professor atua como patrocinador e aprovador das entregas.
 
 Escopo da v1.0: **{PONTOS_TOTAIS} pontos** (itens M e S de `docs/03-backlog-moscow.md`) em **{SEMANAS} semanas**.
 Linha ideal: {PONTOS_TOTAIS / SEMANAS:.1f} pontos/semana. A planilha (aba `A11_Burndown_EVM`) traz o gráfico e as
-fórmulas de SPI, CPI e EAC; os valores semanais realizados devem ser lidos do histórico do quadro Kanban.
+fórmulas de SPI, CPI e EAC.
+
+**Realizado** (pontos restantes medidos ao fim de cada iteração, no quadro Kanban):
+
+{tabela(["Semana", "Data", "Planejado (ideal)", "Realizado", "Marco"],
+        [(s, f"{INICIO + timedelta(days=7 * s - 3 if s else 0):%d/%m}", round(PONTOS_TOTAIS - PONTOS_TOTAIS / SEMANAS * s, 1), v, m)
+         for s, (v, m) in sorted(REALIZADO.items())])}
+
+**Valor agregado na semana {SEMANA_REFERENCIA} (fim da Iteração 3):**
+
+{tabela(["Indicador", "Valor", "Leitura"], [
+    ("BAC", PONTOS_TOTAIS, "orçamento total em pontos"),
+    ("PV", f"{PONTOS_TOTAIS / SEMANAS * SEMANA_REFERENCIA:.1f}", "planejado pela linha ideal até a semana"),
+    ("EV", PONTOS_TOTAIS - REALIZADO[SEMANA_REFERENCIA][0], "pontos efetivamente concluídos"),
+    ("AC", f"{HORAS_REAIS / 2:.0f}", f"{HORAS_REAIS} h ÷ 2 h por ponto"),
+    ("SPI = EV/PV", f"{(PONTOS_TOTAIS - REALIZADO[SEMANA_REFERENCIA][0]) / (PONTOS_TOTAIS / SEMANAS * SEMANA_REFERENCIA):.2f}", "> 1: escopo concluído antes do fim da linha ideal de 10 semanas"),
+    ("CPI = EV/AC", f"{(PONTOS_TOTAIS - REALIZADO[SEMANA_REFERENCIA][0]) / (HORAS_REAIS / 2):.2f}", "= 1: esforço dentro do previsto"),
+])}
 
 ## A12 · Encerramento
 

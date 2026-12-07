@@ -22,7 +22,7 @@
 | U3 · Requisitos | RF, RN, RNF, histórias com critérios de aceitação, MoSCoW (cap. 4) | `docs/02-requisitos.md`, `docs/03-backlog-moscow.md`, BPMN em `docs/diagramas/processo-avaliacao.bpmn` | — |
 | U4 · Projeto do sistema | Arquitetura em camadas, modelagem UML (cap. 5 e 6) | `docs/06-arquitetura.md`, `docs/07-modelo-dados.md`, `docs/08-uml.md`, `docs/09-prototipo.md`, ADR-001…005 | Rodar a suíte contra PostgreSQL (R-03) |
 | U5 · Implementação | Projeto e implementação, reúso de framework (cap. 7) | `app/` em camadas; commits por funcionalidade; PRs no GitHub | CSRF pendente (US-10) |
-| U6 · Teste do sistema | Teste de desenvolvimento, regressão, valor-limite (cap. 8) | 72 testes, 99% de cobertura, CI em `.github/workflows/ci.yml`; defeitos DEF-01…06 em `docs/10-testes-e-qualidade.md` | Abrir os defeitos como issues no GitHub |
+| U6 · Teste do sistema | Teste de desenvolvimento, regressão, valor-limite (cap. 8) | 72 testes, 99% de cobertura, CI em `.github/workflows/ci.yml`; defeitos DEF-01…06 em `docs/10-testes-e-qualidade.md` e como issues #3–#8 no GitHub | Corrigir DEF-02 (issue #4, aberta); teste automatizado de responsividade (RNF-05) |
 
 **Principal evolução técnica no ciclo:** separar regras de negócio da web (camada de serviços), o que permitiu testar todas as regras isoladamente.
 **Evidência mais forte hoje:** `pytest` → 72 testes verdes, 99% de cobertura, executados pelo GitHub Actions a cada push.
@@ -201,7 +201,7 @@
 - ☒ Suíte verde **no pipeline** (GitHub Actions em `main`).
 - ☒ Próxima ação, responsável e prazo definidos.
 
-**Próxima ação:** publicar a GitHub Release v1.0.0, abrir os defeitos como issues e montar o quadro no GitHub Projects.
+**Próxima ação:** implementar a proteção CSRF (US-10, issue #11) via pull request e publicar a release v1.0.1 com as correções dos PRs #1 e #2. *(Já concluído: Release v1.0.0, issues #3–#11 e quadro Kanban público em <https://github.com/users/RMBssa/projects/1>.)*
 **Responsável:** Rafael Muniz Braga · **Prazo:** antes da defesa final · **Link do repositório:** <https://github.com/RMBssa/avaliamed>
 
 ---

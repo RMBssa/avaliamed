@@ -197,12 +197,12 @@
 - ☒ Escopo priorizado por MoSCoW e limitado (Ficha 7).
 - ☒ Plano de release com responsáveis (Ficha 8).
 - ☒ Responsabilidades e marcos (Ficha 9) *(preencher datas)*.
-- ☐ Repositório atualizado no GitHub e aplicação executando sem erro *(publicar)*.
-- ☐ Suíte verde **no pipeline** *(verificável após o primeiro push)*.
+- ☒ Repositório atualizado no GitHub e aplicação executando sem erro.
+- ☒ Suíte verde **no pipeline** (GitHub Actions em `main`).
 - ☒ Próxima ação, responsável e prazo definidos.
 
-**Próxima ação:** publicar o repositório no GitHub, confirmar CI verde, criar a Release v1.0.0 e abrir os defeitos como issues.
-**Responsável:** Rafael Muniz Braga · **Prazo:** antes da defesa final · **Link do repositório:** _______________________
+**Próxima ação:** publicar a GitHub Release v1.0.0, abrir os defeitos como issues e montar o quadro no GitHub Projects.
+**Responsável:** Rafael Muniz Braga · **Prazo:** antes da defesa final · **Link do repositório:** <https://github.com/RMBssa/avaliamed>
 
 ---
 

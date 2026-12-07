@@ -1,6 +1,6 @@
 # AvaliaMed
 
-<!-- Após publicar no GitHub, adicione o selo do CI: ![CI](https://github.com/<usuario>/<repo>/actions/workflows/ci.yml/badge.svg) -->
+[![CI](https://github.com/RMBssa/avaliamed/actions/workflows/ci.yml/badge.svg)](https://github.com/RMBssa/avaliamed/actions/workflows/ci.yml)
 
 Plataforma web onde pacientes **buscam médicos** e **avaliam a qualidade do atendimento** em três
 critérios — atendimento, pontualidade e clareza da explicação — com uma avaliação por paciente,
@@ -14,7 +14,7 @@ Projeto Integrador · Engenharia de Software · Ciência da Computação · CEUB
 Pré-requisitos: **Python 3.11+** e **Git**.
 
 ```powershell
-git clone <URL-DO-REPOSITORIO> avaliamed
+git clone https://github.com/RMBssa/avaliamed.git
 cd avaliamed
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1          # Linux/macOS: source .venv/bin/activate

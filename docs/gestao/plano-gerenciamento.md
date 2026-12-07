@@ -192,7 +192,27 @@ pessoa; o professor atua como patrocinador e aprovador das entregas.
 
 Escopo da v1.0: **36 pontos** (itens M e S de `docs/03-backlog-moscow.md`) em **10 semanas**.
 Linha ideal: 3.6 pontos/semana. A planilha (aba `A11_Burndown_EVM`) traz o gráfico e as
-fórmulas de SPI, CPI e EAC; os valores semanais realizados devem ser lidos do histórico do quadro Kanban.
+fórmulas de SPI, CPI e EAC.
+
+**Realizado** (pontos restantes medidos ao fim de cada iteração, no quadro Kanban):
+
+| Semana | Data | Planejado (ideal) | Realizado | Marco |
+|---|---|---|---|---|
+| 0 | 05/10 | 36.0 | 36 | Início |
+| 4 | 30/10 | 21.6 | 23 | Fim da Iteração 1 (31/10): US-01, US-02, US-03, US-06 = 13 pts |
+| 8 | 27/11 | 7.2 | 5 | Fim da Iteração 2 (28/11): US-04, US-05, US-07, T-01 = 18 pts |
+| 9 | 04/12 | 3.6 | 0 | Fim da Iteração 3 (05/12): T-02, T-03 = 5 pts |
+
+**Valor agregado na semana 9 (fim da Iteração 3):**
+
+| Indicador | Valor | Leitura |
+|---|---|---|
+| BAC | 36 | orçamento total em pontos |
+| PV | 32.4 | planejado pela linha ideal até a semana |
+| EV | 36 | pontos efetivamente concluídos |
+| AC | 36 | 72 h ÷ 2 h por ponto |
+| SPI = EV/PV | 1.11 | > 1: escopo concluído antes do fim da linha ideal de 10 semanas |
+| CPI = EV/AC | 1.00 | = 1: esforço dentro do previsto |
 
 ## A12 · Encerramento
 

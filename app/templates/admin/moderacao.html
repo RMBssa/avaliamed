@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block titulo %}Moderação{% endblock %}
+{% block conteudo %}
+<h1>Moderação de avaliações</h1>
+{% for a in pendentes %}
+  <article class="avaliacao">
+    <header><strong>{{ a.medico.nome }}</strong> <span class="meta">por {{ a.paciente.nome }} · nota {{ '%.1f'|format(a.nota_geral) }}</span></header>
+    <p>{{ a.comentario }}</p>
+    <form method="post" action="{{ url_for('admin.moderar', avaliacao_id=a.id) }}" class="acoes">
+      <button name="decisao" value="aprovar">Aprovar</button>
+      <button name="decisao" value="rejeitar" class="secundario">Rejeitar</button>
+    </form>
+  </article>
+{% else %}
+  <p class="vazio">Nenhuma avaliação aguardando moderação.</p>
+{% endfor %}
+{% endblock %}

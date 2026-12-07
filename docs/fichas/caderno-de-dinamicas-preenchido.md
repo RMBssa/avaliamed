@@ -6,7 +6,7 @@
 | Disciplina | Engenharia de Software |
 | Projeto integrador | **AvaliaMed** — Opção B · Projeto pessoal (aplica ao AvaliaMed o mesmo caminho seguido com o OS/OFB) |
 | Aluno ou equipe | Rafael Muniz Braga (individual) |
-| Data | ____ / 12 / 2026 |
+| Data | 06 / 12 / 2026 |
 | Versão do caderno | v2.0 |
 
 > Toda resposta aponta uma evidência localizável no repositório (arquivo, teste, pipeline ou issue).
@@ -34,20 +34,20 @@
 
 ## Ficha 2 · Radar de domínio técnico
 
-> Autoavaliação: **revise com honestidade antes de entregar** — os valores abaixo são o ponto de partida.
+> Autoavaliação feita pelo integrante em 06/12/2026.
 
 | Dimensão | 0 | 1 | 2 | 3 | Evidência ou ação de melhoria |
 |---|---|---|---|---|---|
-| Método e processo | ☐ | ☐ | ☐ | ☒ | Escolha justificada com Sommerville cap. 2–3 (`docs/05`) |
+| Método e processo | ☐ | ☐ | ☒ | ☐ | Modelo incremental + Kanban aplicado (`docs/05`); ação: consolidar a justificativa com Sommerville cap. 2–3 |
 | Requisitos e rastreabilidade | ☐ | ☐ | ☐ | ☒ | Matriz da Ficha 3; testes nomeados pelo requisito (`test_rn05_*`) |
 | Projeto e arquitetura | ☐ | ☐ | ☐ | ☒ | ADR-001…005 citando cap. 6 e 7 |
-| Implementação e Git | ☐ | ☐ | ☒ | ☐ | Branches/PRs usados; ação: manter PR para toda mudança após a v1.0 |
+| Implementação e Git | ☐ | ☐ | ☐ | ☒ | GitHub Flow: branches, PRs #1, #2 e #12 mesclados com CI verde (Sommerville cap. 25) |
 | Qualidade e testes | ☐ | ☐ | ☐ | ☒ | 99% de cobertura; estratégia justificada com cap. 8 e valor-limite (Pressman) |
-| Ambiente e integração contínua | ☐ | ☐ | ☒ | ☐ | CI com matriz de versões; falta pipeline de **implantação** |
+| Ambiente e integração contínua | ☐ | ☐ | ☐ | ☒ | CI com matriz Python 3.11–3.13 e gate de cobertura; configuração por variáveis de ambiente (cap. 25) |
 
-**Competência mais consolidada e prova:** qualidade e testes — `tests/` + relatório de cobertura no CI.
-**Competência prioritária:** ambiente e implantação contínua.
-**Ação concreta, responsável e prazo:** publicar a v1.0.0 em um serviço gratuito com PostgreSQL e `/health` monitorado — Rafael — até a defesa final.
+**Competência mais consolidada e prova:** qualidade e testes — 72 testes automatizados com 99% de cobertura no CI; 6 defeitos registrados como issues (#3–#8), 5 corrigidos com teste de regressão.
+**Competência prioritária:** método e processo — justificar a escolha do modelo incremental ágil + Kanban frente a cascata e Scrum completo.
+**Ação concreta, responsável e prazo:** revisar Sommerville cap. 2 e 3, ensaiar a justificativa de `docs/05-modelo-de-processo.md` e responder às perguntas 2 e 8 do banco de arguição sem consulta — Rafael — antes da defesa final.
 
 *Referência: PRESSMAN e MAXIM (2021) — prática profissional.*
 
@@ -174,9 +174,9 @@
 
 | Marco | Objetivo da apresentação | Entrega mínima | Data pactuada |
 |---|---|---|---|
-| Iteração 1 | Jornada e planejamento | Problema, BPMN, requisitos, arquitetura, TAP/EAP/cronograma/riscos | ___/10/2026 |
-| Iteração 2 | Evolução entregue e testada | Avaliação + moderação com suíte verde no CI | ___/11/2026 |
-| Iteração 3 | Sustentação e handover | Release v1.0.0, roteiro de retomada, lições aprendidas | ___/12/2026 |
+| Iteração 1 | Jornada e planejamento | Problema, BPMN, requisitos, arquitetura, TAP/EAP/cronograma/riscos | 31/10/2026 |
+| Iteração 2 | Evolução entregue e testada | Avaliação + moderação com suíte verde no CI | 28/11/2026 |
+| Iteração 3 | Sustentação e handover | Release v1.0.0, roteiro de retomada, lições aprendidas | 05/12/2026 |
 
 **Ritual de acompanhamento:** revisão semanal solo (domingo): atualizar Kanban, burndown e riscos (A08).
 **Como as decisões são registradas:** ADRs em `docs/adr/` e issues com rótulo `mudança` (A10).
@@ -189,14 +189,14 @@
 ## Ficha 10 · Checklist de entrega
 
 - ☒ Jornada reconstruída com evidências localizáveis (Ficha 1).
-- ☒ Radar de domínio técnico preenchido *(revisar com honestidade)*.
+- ☒ Radar de domínio técnico preenchido com honestidade.
 - ☒ Requisitos críticos conectados aos testes (Ficha 3).
 - ☒ Lacunas de sustentação identificadas e priorizadas (Ficha 4).
 - ☒ Leitura orientada vinculada a decisão real (Ficha 5).
 - ☒ ADR com alternativa descartada e justificativa (Ficha 6, `docs/adr/`).
 - ☒ Escopo priorizado por MoSCoW e limitado (Ficha 7).
 - ☒ Plano de release com responsáveis (Ficha 8).
-- ☒ Responsabilidades e marcos (Ficha 9) *(preencher datas)*.
+- ☒ Responsabilidades e marcos pactuados (Ficha 9).
 - ☒ Repositório atualizado no GitHub e aplicação executando sem erro.
 - ☒ Suíte verde **no pipeline** (GitHub Actions em `main`).
 - ☒ Próxima ação, responsável e prazo definidos.

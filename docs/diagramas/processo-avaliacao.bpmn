@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+  xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI"
+  xmlns:dc="http://www.omg.org/spec/DD/20100524/DC"
+  xmlns:di="http://www.omg.org/spec/DD/20100524/DI"
+  id="Defs_AvaliaMed" targetNamespace="http://avaliamed.local/bpmn" exporter="gerar_bpmn.py" exporterVersion="1.0">
+  <bpmn:collaboration id="Colab_1">
+    <bpmn:participant id="Pool_AvaliaMed" name="Avaliar médico (AvaliaMed)" processRef="Proc_Avaliar"/>
+  </bpmn:collaboration>
+  <bpmn:process id="Proc_Avaliar" name="Avaliar médico" isExecutable="false">
+        <bpmn:laneSet id="LaneSet_1"><bpmn:lane id="Lane_Paciente" name="Paciente"><bpmn:flowNodeRef>Inicio</bpmn:flowNodeRef><bpmn:flowNodeRef>Buscar</bpmn:flowNodeRef><bpmn:flowNodeRef>Perfil</bpmn:flowNodeRef><bpmn:flowNodeRef>GwLogado</bpmn:flowNodeRef><bpmn:flowNodeRef>Login</bpmn:flowNodeRef><bpmn:flowNodeRef>Preencher</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_SistemaAvaliaMed" name="Sistema AvaliaMed"><bpmn:flowNodeRef>Validar</bpmn:flowNodeRef><bpmn:flowNodeRef>GwValido</bpmn:flowNodeRef><bpmn:flowNodeRef>GwOfensivo</bpmn:flowNodeRef><bpmn:flowNodeRef>Pendente</bpmn:flowNodeRef><bpmn:flowNodeRef>Publicar</bpmn:flowNodeRef><bpmn:flowNodeRef>Recalcular</bpmn:flowNodeRef><bpmn:flowNodeRef>FimPublicada</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="Lane_Administrador" name="Administrador"><bpmn:flowNodeRef>Moderar</bpmn:flowNodeRef><bpmn:flowNodeRef>GwAprovar</bpmn:flowNodeRef><bpmn:flowNodeRef>FimRejeitada</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:startEvent id="Inicio" name="Paciente quer avaliar um médico"><bpmn:outgoing>f1</bpmn:outgoing></bpmn:startEvent>
+    <bpmn:userTask id="Buscar" name="Buscar médico por nome, especialidade ou cidade"><bpmn:incoming>f1</bpmn:incoming><bpmn:outgoing>f2</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Perfil" name="Abrir perfil do médico"><bpmn:incoming>f2</bpmn:incoming><bpmn:outgoing>f3</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="GwLogado" name="Está autenticado?"><bpmn:incoming>f3</bpmn:incoming><bpmn:outgoing>f4</bpmn:outgoing><bpmn:outgoing>f5</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:userTask id="Login" name="Entrar ou criar conta"><bpmn:incoming>f4</bpmn:incoming><bpmn:outgoing>f6</bpmn:outgoing></bpmn:userTask>
+    <bpmn:userTask id="Preencher" name="Preencher notas (1-5) e comentário"><bpmn:incoming>f5</bpmn:incoming><bpmn:incoming>f6</bpmn:incoming><bpmn:incoming>f9</bpmn:incoming><bpmn:outgoing>f7</bpmn:outgoing></bpmn:userTask>
+    <bpmn:serviceTask id="Validar" name="Validar notas e tamanho do comentário"><bpmn:incoming>f7</bpmn:incoming><bpmn:outgoing>f8</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="GwValido" name="Dados válidos?"><bpmn:incoming>f8</bpmn:incoming><bpmn:outgoing>f9</bpmn:outgoing><bpmn:outgoing>f10</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="GwOfensivo" name="Contém termo ofensivo?"><bpmn:incoming>f10</bpmn:incoming><bpmn:outgoing>f11</bpmn:outgoing><bpmn:outgoing>f12</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="Pendente" name="Registrar como pendente"><bpmn:incoming>f11</bpmn:incoming><bpmn:outgoing>f13</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:userTask id="Moderar" name="Moderar avaliação"><bpmn:incoming>f13</bpmn:incoming><bpmn:outgoing>f14</bpmn:outgoing></bpmn:userTask>
+    <bpmn:exclusiveGateway id="GwAprovar" name="Aprovar?"><bpmn:incoming>f14</bpmn:incoming><bpmn:outgoing>f15</bpmn:outgoing><bpmn:outgoing>f16</bpmn:outgoing></bpmn:exclusiveGateway>
+    <bpmn:endEvent id="FimRejeitada" name="Avaliação rejeitada"><bpmn:incoming>f15</bpmn:incoming></bpmn:endEvent>
+    <bpmn:serviceTask id="Publicar" name="Publicar avaliação"><bpmn:incoming>f12</bpmn:incoming><bpmn:incoming>f16</bpmn:incoming><bpmn:outgoing>f17</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:serviceTask id="Recalcular" name="Recalcular média do médico"><bpmn:incoming>f17</bpmn:incoming><bpmn:outgoing>f18</bpmn:outgoing></bpmn:serviceTask>
+    <bpmn:endEvent id="FimPublicada" name="Avaliação publicada"><bpmn:incoming>f18</bpmn:incoming></bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="Inicio" targetRef="Buscar"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="Buscar" targetRef="Perfil"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="Perfil" targetRef="GwLogado"/>
+    <bpmn:sequenceFlow id="f4" name="Não" sourceRef="GwLogado" targetRef="Login"/>
+    <bpmn:sequenceFlow id="f5" name="Sim" sourceRef="GwLogado" targetRef="Preencher"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="Login" targetRef="Preencher"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="Preencher" targetRef="Validar"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="Validar" targetRef="GwValido"/>
+    <bpmn:sequenceFlow id="f9" name="Não" sourceRef="GwValido" targetRef="Preencher"/>
+    <bpmn:sequenceFlow id="f10" name="Sim" sourceRef="GwValido" targetRef="GwOfensivo"/>
+    <bpmn:sequenceFlow id="f11" name="Sim" sourceRef="GwOfensivo" targetRef="Pendente"/>
+    <bpmn:sequenceFlow id="f12" name="Não" sourceRef="GwOfensivo" targetRef="Publicar"/>
+    <bpmn:sequenceFlow id="f13" sourceRef="Pendente" targetRef="Moderar"/>
+    <bpmn:sequenceFlow id="f14" sourceRef="Moderar" targetRef="GwAprovar"/>
+    <bpmn:sequenceFlow id="f15" name="Rejeitar" sourceRef="GwAprovar" targetRef="FimRejeitada"/>
+    <bpmn:sequenceFlow id="f16" name="Aprovar" sourceRef="GwAprovar" targetRef="Publicar"/>
+    <bpmn:sequenceFlow id="f17" sourceRef="Publicar" targetRef="Recalcular"/>
+    <bpmn:sequenceFlow id="f18" sourceRef="Recalcular" targetRef="FimPublicada"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagrama_1">
+    <bpmndi:BPMNPlane id="Plano_1" bpmnElement="Colab_1">
+      <bpmndi:BPMNShape id="Pool_di" bpmnElement="Pool_AvaliaMed" isHorizontal="true">
+        <dc:Bounds x="0" y="0" width="1760" height="600"/></bpmndi:BPMNShape>
+            <bpmndi:BPMNShape id="Lane_Paciente_di" bpmnElement="Lane_Paciente" isHorizontal="true"><dc:Bounds x="30" y="0" width="1730" height="220"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SistemaAvaliaMed_di" bpmnElement="Lane_SistemaAvaliaMed" isHorizontal="true"><dc:Bounds x="30" y="220" width="1730" height="200"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Administrador_di" bpmnElement="Lane_Administrador" isHorizontal="true"><dc:Bounds x="30" y="420" width="1730" height="180"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Inicio_di" bpmnElement="Inicio"><dc:Bounds x="72" y="112" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Buscar_di" bpmnElement="Buscar"><dc:Bounds x="155" y="95" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Perfil_di" bpmnElement="Perfil"><dc:Bounds x="305" y="95" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwLogado_di" bpmnElement="GwLogado" isMarkerVisible="true"><dc:Bounds x="465" y="105" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Login_di" bpmnElement="Login"><dc:Bounds x="545" y="25" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Preencher_di" bpmnElement="Preencher"><dc:Bounds x="685" y="95" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validar_di" bpmnElement="Validar"><dc:Bounds x="685" y="285" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwValido_di" bpmnElement="GwValido" isMarkerVisible="true"><dc:Bounds x="855" y="295" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwOfensivo_di" bpmnElement="GwOfensivo" isMarkerVisible="true"><dc:Bounds x="975" y="295" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Pendente_di" bpmnElement="Pendente"><dc:Bounds x="1065" y="285" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Moderar_di" bpmnElement="Moderar"><dc:Bounds x="1065" y="475" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GwAprovar_di" bpmnElement="GwAprovar" isMarkerVisible="true"><dc:Bounds x="1245" y="485" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FimRejeitada_di" bpmnElement="FimRejeitada"><dc:Bounds x="1372" y="492" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Publicar_di" bpmnElement="Publicar"><dc:Bounds x="1345" y="285" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Recalcular_di" bpmnElement="Recalcular"><dc:Bounds x="1495" y="285" width="110" height="70"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="FimPublicada_di" bpmnElement="FimPublicada"><dc:Bounds x="1662" y="302" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f1_di" bpmnElement="f1"><di:waypoint x="108" y="130"/><di:waypoint x="155" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f2_di" bpmnElement="f2"><di:waypoint x="265" y="130"/><di:waypoint x="305" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f3_di" bpmnElement="f3"><di:waypoint x="415" y="130"/><di:waypoint x="465" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f4_di" bpmnElement="f4"><di:waypoint x="490" y="105"/><di:waypoint x="490" y="60"/><di:waypoint x="545" y="60"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f5_di" bpmnElement="f5"><di:waypoint x="515" y="130"/><di:waypoint x="685" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f6_di" bpmnElement="f6"><di:waypoint x="655" y="60"/><di:waypoint x="740" y="60"/><di:waypoint x="740" y="95"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f7_di" bpmnElement="f7"><di:waypoint x="740" y="165"/><di:waypoint x="740" y="285"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f8_di" bpmnElement="f8"><di:waypoint x="795" y="320"/><di:waypoint x="855" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f9_di" bpmnElement="f9"><di:waypoint x="880" y="295"/><di:waypoint x="880" y="130"/><di:waypoint x="795" y="130"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f10_di" bpmnElement="f10"><di:waypoint x="905" y="320"/><di:waypoint x="975" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f11_di" bpmnElement="f11"><di:waypoint x="1025" y="320"/><di:waypoint x="1065" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f12_di" bpmnElement="f12"><di:waypoint x="1000" y="295"/><di:waypoint x="1000" y="250"/><di:waypoint x="1400" y="250"/><di:waypoint x="1400" y="285"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f13_di" bpmnElement="f13"><di:waypoint x="1120" y="355"/><di:waypoint x="1120" y="475"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f14_di" bpmnElement="f14"><di:waypoint x="1175" y="510"/><di:waypoint x="1245" y="510"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f15_di" bpmnElement="f15"><di:waypoint x="1295" y="510"/><di:waypoint x="1372" y="510"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f16_di" bpmnElement="f16"><di:waypoint x="1270" y="485"/><di:waypoint x="1270" y="400"/><di:waypoint x="1400" y="400"/><di:waypoint x="1400" y="355"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f17_di" bpmnElement="f17"><di:waypoint x="1455" y="320"/><di:waypoint x="1495" y="320"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f18_di" bpmnElement="f18"><di:waypoint x="1605" y="320"/><di:waypoint x="1662" y="320"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

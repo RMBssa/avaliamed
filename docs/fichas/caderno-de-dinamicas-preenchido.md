@@ -20,12 +20,12 @@
 | U1 · Visão geral | Atributos de qualidade e ética profissional (Sommerville, cap. 1) | `docs/01-visao-e-problema.md` — problema, partes interessadas e **atributos prometidos** (confiança, manutenibilidade, aceitabilidade, eficiência) | Validar o problema com 2–3 usuários reais |
 | U2 · Modelos de processo | Incremental ágil + Kanban (Sommerville, cap. 2 e 3) | `docs/05-modelo-de-processo.md` — comparação com cascata e justificativa do "Scrum-solo"; GitHub Flow | Registrar datas reais das iterações no quadro |
 | U3 · Requisitos | RF, RN, RNF, histórias com critérios de aceitação, MoSCoW (cap. 4) | `docs/02-requisitos.md`, `docs/03-backlog-moscow.md`, BPMN em `docs/diagramas/processo-avaliacao.bpmn` | — |
-| U4 · Projeto do sistema | Arquitetura em camadas, modelagem UML (cap. 5 e 6) | `docs/06-arquitetura.md`, `docs/07-modelo-dados.md`, `docs/08-uml.md`, `docs/09-prototipo.md`, ADR-001…004 | Rodar a suíte contra PostgreSQL (R-03) |
+| U4 · Projeto do sistema | Arquitetura em camadas, modelagem UML (cap. 5 e 6) | `docs/06-arquitetura.md`, `docs/07-modelo-dados.md`, `docs/08-uml.md`, `docs/09-prototipo.md`, ADR-001…005 | Rodar a suíte contra PostgreSQL (R-03) |
 | U5 · Implementação | Projeto e implementação, reúso de framework (cap. 7) | `app/` em camadas; commits por funcionalidade; PRs no GitHub | CSRF pendente (US-10) |
-| U6 · Teste do sistema | Teste de desenvolvimento, regressão, valor-limite (cap. 8) | 66 testes, 99% de cobertura, CI em `.github/workflows/ci.yml`; defeitos DEF-01…05 em `docs/10-testes-e-qualidade.md` | Abrir os defeitos como issues no GitHub |
+| U6 · Teste do sistema | Teste de desenvolvimento, regressão, valor-limite (cap. 8) | 72 testes, 99% de cobertura, CI em `.github/workflows/ci.yml`; defeitos DEF-01…06 em `docs/10-testes-e-qualidade.md` | Abrir os defeitos como issues no GitHub |
 
 **Principal evolução técnica no ciclo:** separar regras de negócio da web (camada de serviços), o que permitiu testar todas as regras isoladamente.
-**Evidência mais forte hoje:** `pytest` → 66 testes verdes, 99% de cobertura, executados pelo GitHub Actions a cada push.
+**Evidência mais forte hoje:** `pytest` → 72 testes verdes, 99% de cobertura, executados pelo GitHub Actions a cada push.
 **Maior lacuna:** segurança para publicação aberta (CSRF, LGPD) e implantação real em PostgreSQL.
 
 *Referência: SOMMERVILLE (2018), cap. 1 a 8; PRESSMAN e MAXIM (2021).*
@@ -40,7 +40,7 @@
 |---|---|---|---|---|---|
 | Método e processo | ☐ | ☐ | ☐ | ☒ | Escolha justificada com Sommerville cap. 2–3 (`docs/05`) |
 | Requisitos e rastreabilidade | ☐ | ☐ | ☐ | ☒ | Matriz da Ficha 3; testes nomeados pelo requisito (`test_rn05_*`) |
-| Projeto e arquitetura | ☐ | ☐ | ☐ | ☒ | ADR-001…004 citando cap. 6 e 7 |
+| Projeto e arquitetura | ☐ | ☐ | ☐ | ☒ | ADR-001…005 citando cap. 6 e 7 |
 | Implementação e Git | ☐ | ☐ | ☒ | ☐ | Branches/PRs usados; ação: manter PR para toda mudança após a v1.0 |
 | Qualidade e testes | ☐ | ☐ | ☐ | ☒ | 99% de cobertura; estratégia justificada com cap. 8 e valor-limite (Pressman) |
 | Ambiente e integração contínua | ☐ | ☐ | ☒ | ☐ | CI com matriz de versões; falta pipeline de **implantação** |
@@ -83,7 +83,7 @@
 |---|---|---|---|---|
 | Clonar e executar sem apoio oral | ☒ | ☐ | ☐ | README "Como executar" + `.env.example` + `flask --app app seed` |
 | Arquitetura e decisões documentadas | ☒ | ☐ | ☐ | `docs/06-arquitetura.md`, `docs/adr/` |
-| Suíte automatizada verde | ☒ | ☐ | ☐ | 66/66, cobertura 99% |
+| Suíte automatizada verde | ☒ | ☐ | ☐ | 72/72, cobertura 99% |
 | Pipeline executado a cada push | ☒ | ☐ | ☐ | `.github/workflows/ci.yml` (`on: push`, `pull_request`) |
 | Configuração separada do código | ☒ | ☐ | ☐ | `app/config.py` lê `AVALIAMED_*` |
 | Release identificável e rastreável | ☒ | ☐ | ☐ | Tag `v1.0.0`, `CHANGELOG.md`, versão no `/health` e no rodapé |
@@ -115,7 +115,7 @@
 ## Ficha 6 · Registro de decisão de arquitetura (ADR)
 
 **Título (ADR-003):** Moderação por lista de termos + revisão humana · **Status:** ☐ proposta ☒ aceita ☐ substituída
-(Versão completa: `docs/adr/ADR-003-moderacao-por-lista-de-termos.md`; demais: ADR-001, 002, 004.)
+(Versão completa: `docs/adr/ADR-003-moderacao-por-lista-de-termos.md`; demais: ADR-001, 002, 004, 005.)
 
 - **Contexto e problema:** avaliações expõem a reputação de pessoas reais; publicar ofensas é inaceitável, mas revisar tudo antes é inviável com um moderador.
 - **Decisão:** publicar automaticamente o que não contém termos da lista; comentários com termo ofensivo ficam *pendentes* e fora da média até o admin decidir.
@@ -152,7 +152,7 @@
 |---|---|---|---|
 | Ambiente de publicação | Local (demo) pronto; produção planejada em serviço PaaS gratuito com gunicorn | Rafael | `docs/11-release-e-sustentacao.md` §2 |
 | Versão e tag | `v1.0.0` marcada em `main` após suíte verde | Rafael | Tag no repositório; `VERSAO` em `app/config.py` |
-| Configurações e segredos | Variáveis `AVALIAMED_*`; `.env` ignorado pelo Git | Rafael | `.env.example`, `.gitignore` |
+| Configurações e segredos | Variáveis `AVALIAMED_*`; `.env` ignorado pelo Git; nenhum segredo padrão no código, produção não sobe sem chave (ADR-005) | Rafael | `.env.example`, `.gitignore` |
 | Banco e dados iniciais | SQLite (demo) / PostgreSQL (produção); `flask --app app seed` | Rafael | `app/seed.py`, ADR-002 |
 | Pipeline de implantação | CI de testes pronto; deploy manual documentado | Rafael | `.github/workflows/ci.yml` |
 | Log e verificação de saúde | Logs de eventos + `GET /health` | Rafael | `app/rotas/saude.py` |
@@ -197,12 +197,12 @@
 - ☒ Escopo priorizado por MoSCoW e limitado (Ficha 7).
 - ☒ Plano de release com responsáveis (Ficha 8).
 - ☒ Responsabilidades e marcos (Ficha 9) *(preencher datas)*.
-- ☐ Repositório atualizado no GitHub e aplicação executando sem erro *(publicar)*.
-- ☐ Suíte verde **no pipeline** *(verificável após o primeiro push)*.
+- ☒ Repositório atualizado no GitHub e aplicação executando sem erro.
+- ☒ Suíte verde **no pipeline** (GitHub Actions em `main`).
 - ☒ Próxima ação, responsável e prazo definidos.
 
-**Próxima ação:** publicar o repositório no GitHub, confirmar CI verde, criar a Release v1.0.0 e abrir os defeitos como issues.
-**Responsável:** Rafael Muniz Braga · **Prazo:** antes da defesa final · **Link do repositório:** _______________________
+**Próxima ação:** publicar a GitHub Release v1.0.0, abrir os defeitos como issues e montar o quadro no GitHub Projects.
+**Responsável:** Rafael Muniz Braga · **Prazo:** antes da defesa final · **Link do repositório:** <https://github.com/RMBssa/avaliamed>
 
 ---
 
@@ -216,9 +216,9 @@
 | 4 | O que acontece se a implantação falhar no meio? | A versão anterior continua no ar; rollback para a tag anterior + backup do banco (`docs/11` §3) |
 | 5 | Qual mudança pode quebrar comportamento já entregue? | Mudar o cálculo da média (já aconteceu: DEF-05) — protegida por `test_def05_*` |
 | 6 | Como outra equipe descobre as configurações necessárias? | `.env.example` + tabela no README + `app/config.py` |
-| 7 | Que débito técnico foi assumido conscientemente? | CSRF (US-10, R-04) e LGPD (US-13, R-05) |
+| 7 | Que débito técnico foi assumido conscientemente? | CSRF (US-10, R-04) e LGPD (US-13, R-05). Senhas padrão publicadas foram tratadas como defeito (DEF-06), não como débito, e corrigidas (ADR-005) |
 | 8 | Qual autor e capítulo sustentam a escolha? | Sommerville cap. 6 (camadas), cap. 8 (testes), cap. 25 (configuração/release); Pressman e Maxim (valor-limite) |
 | 9 | Que risco tem maior impacto na próxima iteração? | R-01 (sobrecarga do único integrante), exposição 9 |
 | 10 | O que está fora do escopo desta entrega? | Itens *W*: resposta do médico, validação no CFM, LGPD completa, app nativo |
-| 11 | Como se comprova que a evolução não introduziu regressão? | CI roda os 66 testes a cada push/PR; merge só com verde |
+| 11 | Como se comprova que a evolução não introduziu regressão? | CI roda os 72 testes a cada push/PR; merge só com verde |
 | 12 | Que documentação permite retomar sem apoio oral? | README + roteiro de retomada (`docs/11` §4) + ADRs |

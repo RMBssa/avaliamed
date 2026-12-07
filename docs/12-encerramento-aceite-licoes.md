@@ -7,7 +7,7 @@
 | Projeto | AvaliaMed — avaliação da qualidade do atendimento médico |
 | Opção / equipe | B · Projeto pessoal · individual — Rafael Muniz Braga |
 | Release entregue | v1.0.0 |
-| Repositório | _(link do GitHub)_ |
+| Repositório | <https://github.com/RMBssa/avaliamed> |
 | Entregáveis | Aplicação, suíte de testes + CI, docs/ (BPMN, requisitos, arquitetura, UML, protótipo, ADRs), plano A01–A12, release, roteiro de retomada |
 
 | Critério de aceite (A01) | Evidência | Atendido? |

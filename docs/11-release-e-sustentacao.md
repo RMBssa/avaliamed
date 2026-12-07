@@ -18,7 +18,8 @@ custo pós-entrega) e cap. 25 — Gerenciamento de configuração (versões, con
 1. Garantir CI verde em `main` e atualizar `CHANGELOG.md`.
 2. `git tag -a v1.0.0 -m "AvaliaMed v1.0.0"` e `git push origin v1.0.0`.
 3. Criar a GitHub Release a partir da tag, colando as notas do CHANGELOG.
-4. No servidor (ex.: Render/Railway), definir `AVALIAMED_SECRET_KEY`, `AVALIAMED_DATABASE_URL` (PostgreSQL)
+4. No servidor (ex.: Render/Railway), definir `AVALIAMED_ENV=producao`, `AVALIAMED_SECRET_KEY` (aleatória, nunca versionada),
+   `AVALIAMED_ADMIN_SENHA`, `AVALIAMED_DATABASE_URL` (PostgreSQL)
    e executar `pip install -r requirements.txt gunicorn`, `flask --app app seed`,
    `gunicorn "app:create_app()"`.
 5. Verificar `/health` e o fluxo buscar → avaliar → moderar.

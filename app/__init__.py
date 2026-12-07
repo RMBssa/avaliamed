@@ -10,7 +10,7 @@ from flask import Flask
 from flask_login import LoginManager
 from flask_sqlalchemy import SQLAlchemy
 
-from .config import Config, VERSAO
+from .config import VERSAO, Config, resolver_secret_key
 
 db = SQLAlchemy()
 login_manager = LoginManager()
@@ -33,6 +33,7 @@ def data_local(valor, formato="%d/%m/%Y"):
 def create_app(config_class=Config):
     app = Flask(__name__)
     app.config.from_object(config_class)
+    app.config["SECRET_KEY"] = resolver_secret_key(app.config)
 
     logging.basicConfig(
         level=app.config["LOG_LEVEL"],

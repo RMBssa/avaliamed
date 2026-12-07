@@ -153,15 +153,97 @@ def test_rf07_admin_modera_pela_web(client, admin, paciente, medico):
 
 
 def test_seed_popula_admin_e_medicos(app):
-    popular("adm@seed.com", "senhaSeed1")
-    popular("adm@seed.com", "senhaSeed1")  # idempotente
+    assert popular("adm@seed.com", "senhaSeed1", "senhaDemo1") == {"admin": True, "demo": True}
+    # idempotente
+    assert popular("adm@seed.com", "outra", "outra") == {"admin": False, "demo": False}
     assert Usuario.query.filter_by(perfil=Usuario.ADMIN).count() == 1
     assert len(servicos.buscar_medicos()) == len(MEDICOS_DEMO)
+    assert servicos.autenticar("adm@seed.com", "senhaSeed1") is not None
 
 
-def test_comando_cli_seed(app):
-    resultado = app.test_cli_runner().invoke(args=["seed"])
-    assert "Seed concluído" in resultado.output
+# ---------------- DEF-06 — credenciais e segredos padrão publicados no repositório
+SENHAS_ANTIGAS = ("admin12345", "paciente123")
+
+
+def _limpa_env(monkeypatch):
+    for var in ("AVALIAMED_ADMIN_SENHA", "AVALIAMED_DEMO_SENHA", "AVALIAMED_ADMIN_EMAIL",
+                "AVALIAMED_SECRET_KEY", "AVALIAMED_ENV"):
+        monkeypatch.delenv(var, raising=False)
+
+
+def test_def06_seed_gera_senhas_aleatorias_sem_variaveis(app, monkeypatch):
+    _limpa_env(monkeypatch)
+    saida = app.test_cli_runner().invoke(args=["seed"]).output
+    assert "Seed concluído" in saida
+    senha_admin = saida.split("Admin admin@avaliamed.local: senha gerada = ")[1].split()[0]
+    senha_demo = saida.split("senha gerada = ")[2].split()[0]
+    assert len(senha_admin) >= 16 and senha_admin not in SENHAS_ANTIGAS
+    assert senha_demo != senha_admin
+    assert servicos.autenticar("admin@avaliamed.local", senha_admin).is_admin
+    assert servicos.autenticar("lucas@demo.local", senha_demo) is not None
+    for antiga in SENHAS_ANTIGAS:
+        assert servicos.autenticar("admin@avaliamed.local", antiga) is None
+        assert servicos.autenticar("lucas@demo.local", antiga) is None
+
+
+def test_def06_seed_usa_variaveis_e_nao_exibe_senha(app, monkeypatch):
+    _limpa_env(monkeypatch)
+    monkeypatch.setenv("AVALIAMED_ADMIN_SENHA", "SenhaDoAmbiente#1")
+    monkeypatch.setenv("AVALIAMED_DEMO_SENHA", "DemoDoAmbiente#2")
+    saida = app.test_cli_runner().invoke(args=["seed"]).output
+    assert "SenhaDoAmbiente#1" not in saida and "DemoDoAmbiente#2" not in saida
+    assert "senha definida por AVALIAMED_ADMIN_SENHA" in saida
+    assert servicos.autenticar("admin@avaliamed.local", "SenhaDoAmbiente#1").is_admin
+    # segunda execução não altera nem revela nada
+    saida2 = app.test_cli_runner().invoke(args=["seed"]).output
+    assert "já existia" in saida2
+
+
+def test_def06_producao_sem_secret_key_nao_sobe(monkeypatch):
+    import pytest
+
+    from app import create_app
+    from app.config import Config, SegredoAusenteError
+
+    _limpa_env(monkeypatch)
+    monkeypatch.setenv("AVALIAMED_ENV", "producao")
+
+    class ConfigProducaoTeste(Config):
+        SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
+
+    with pytest.raises(SegredoAusenteError):
+        create_app(ConfigProducaoTeste)
+
+
+def test_def06_secret_key_do_ambiente_e_usada(monkeypatch):
+    from app.config import resolver_secret_key
+
+    _limpa_env(monkeypatch)
+    monkeypatch.setenv("AVALIAMED_SECRET_KEY", "chave-do-ambiente")
+    monkeypatch.setenv("AVALIAMED_ENV", "producao")
+    assert resolver_secret_key({"SECRET_KEY": None}) == "chave-do-ambiente"
+
+
+def test_def06_desenvolvimento_sem_chave_gera_aleatoria(monkeypatch):
+    from app.config import resolver_secret_key
+
+    _limpa_env(monkeypatch)
+    k1 = resolver_secret_key({"SECRET_KEY": None})
+    k2 = resolver_secret_key({"SECRET_KEY": None})
+    assert len(k1) == 64 and k1 != k2
+    assert "dev-inseguro" not in k1
+
+
+def test_def06_codigo_nao_contem_senhas_ou_chaves_padrao():
+    from pathlib import Path
+
+    raiz = Path(__file__).resolve().parent.parent
+    proibidos = (*SENHAS_ANTIGAS, "dev-inseguro-troque-em-producao")
+    arquivos = [*raiz.joinpath("app").rglob("*.py"), raiz / "README.md", raiz / ".env.example"]
+    for arquivo in arquivos:
+        texto = arquivo.read_text(encoding="utf-8")
+        for termo in proibidos:
+            assert termo not in texto, f"{termo!r} encontrado em {arquivo.name}"
 
 
 def test_def03_data_exibida_no_horario_de_brasilia():
@@ -183,3 +265,9 @@ def test_def04_plural_de_avaliacoes(client, paciente, outro_paciente, medico):
     html = client.get("/").get_data(as_text=True)
     assert "2 avaliações" in html and "avaliaçãoões" not in html
     assert "2 avaliações" in client.get(f"/medicos/{medico.id}").get_data(as_text=True)
+
+
+def test_rnf04_aviso_de_dados_ficticios_no_rodape(client):
+    """Ética/LGPD (R-02, R-05): todas as páginas avisam que os dados são fictícios."""
+    for url in ["/", "/login", "/cadastro"]:
+        assert "Dados de demonstração fictícios" in client.get(url).get_data(as_text=True)

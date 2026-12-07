@@ -71,3 +71,5 @@ fieldset input { width: auto; }
   .nota { align-items: flex-start; text-align: left; }
   .tabela { display: block; overflow-x: auto; }
 }
+.rodape p { margin: .2rem 0; }
+.aviso-demo { font-weight: 600; color: var(--aviso); }

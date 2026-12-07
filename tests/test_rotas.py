@@ -183,3 +183,9 @@ def test_def04_plural_de_avaliacoes(client, paciente, outro_paciente, medico):
     html = client.get("/").get_data(as_text=True)
     assert "2 avaliações" in html and "avaliaçãoões" not in html
     assert "2 avaliações" in client.get(f"/medicos/{medico.id}").get_data(as_text=True)
+
+
+def test_rnf04_aviso_de_dados_ficticios_no_rodape(client):
+    """Ética/LGPD (R-02, R-05): todas as páginas avisam que os dados são fictícios."""
+    for url in ["/", "/login", "/cadastro"]:
+        assert "Dados de demonstração fictícios" in client.get(url).get_data(as_text=True)

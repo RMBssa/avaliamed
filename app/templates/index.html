@@ -4,7 +4,7 @@
 {% block conteudo %}
 <section class="hero">
   <h1>Encontre e avalie médicos</h1>
-  <p>Avaliações de pacientes reais sobre atendimento, pontualidade e clareza nas explicações.</p>
+  <p>Avaliações de pacientes sobre atendimento, pontualidade e clareza nas explicações.</p>
   <form class="busca" method="get" action="{{ url_for('medicos.index') }}">
     <input type="search" name="q" value="{{ termo }}" placeholder="Nome ou especialidade" aria-label="Buscar">
     <select name="especialidade" aria-label="Especialidade">

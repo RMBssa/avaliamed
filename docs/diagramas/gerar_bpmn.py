@@ -142,5 +142,5 @@ def gerar() -> str:
 
 if __name__ == "__main__":
     destino = Path(__file__).with_name("processo-avaliacao.bpmn")
-    destino.write_text(gerar(), encoding="utf-8")
+    destino.write_text(gerar(), encoding="utf-8", newline="\n")
     print(f"Gerado: {destino}")

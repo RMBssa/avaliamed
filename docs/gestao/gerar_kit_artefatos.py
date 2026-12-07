@@ -471,7 +471,7 @@ fórmulas de SPI, CPI e EAC; os valores semanais realizados devem ser lidos do h
 Termo de aceite: ver `docs/12-encerramento-aceite-licoes.md`.
 """
     destino = PASTA / "plano-gerenciamento.md"
-    destino.write_text(md, encoding="utf-8")
+    destino.write_text(md, encoding="utf-8", newline="\n")
     return destino
 
 

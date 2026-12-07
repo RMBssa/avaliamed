@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_estrelas.html" import estrelas %}
+{% block titulo %}{{ medico.nome }}{% endblock %}
+{% block conteudo %}
+<a class="voltar" href="{{ url_for('medicos.index') }}">← Voltar à busca</a>
+<section class="perfil">
+  <div>
+    <h1>{{ medico.nome }}</h1>
+    <p class="meta">{{ medico.especialidade }} · {{ medico.cidade }} · CRM {{ medico.crm }}/{{ medico.uf }}</p>
+  </div>
+  <div class="nota grande">{{ estrelas(media_geral) }}<small>{{ total }} {{ 'avaliação' if total == 1 else 'avaliações' }}</small></div>
+</section>
+
+{% if total %}
+<section class="criterios">
+  <div><span>Atendimento</span>{{ estrelas(media_atendimento) }}</div>
+  <div><span>Pontualidade</span>{{ estrelas(media_pontualidade) }}</div>
+  <div><span>Explicação</span>{{ estrelas(media_explicacao) }}</div>
+</section>
+{% endif %}
+
+<section class="painel">
+  {% if current_user.is_authenticated and not current_user.is_admin %}
+    <h2>{{ 'Editar minha avaliação' if minha else 'Avaliar este médico' }}</h2>
+    {% if minha and minha.status == PENDENTE %}
+      <p class="alerta alerta-aviso">Sua avaliação está aguardando moderação.</p>
+    {% endif %}
+    <form method="post" action="{{ url_for('medicos.avaliar', medico_id=medico.id) }}" class="form-avaliacao">
+      {% for campo, rotulo, atual in [('atendimento','Atendimento', minha.nota_atendimento if minha),
+                                       ('pontualidade','Pontualidade', minha.nota_pontualidade if minha),
+                                       ('explicacao','Clareza da explicação', minha.nota_explicacao if minha)] %}
+        <fieldset>
+          <legend>{{ rotulo }}</legend>
+          {% for n in range(1, 6) %}
+            <label><input type="radio" name="{{ campo }}" value="{{ n }}" required {{ 'checked' if atual == n }}> {{ n }}</label>
+          {% endfor %}
+        </fieldset>
+      {% endfor %}
+      <label for="comentario">Comentário (opcional, até 500 caracteres)</label>
+      <textarea id="comentario" name="comentario" maxlength="500" rows="4">{{ minha.comentario if minha else '' }}</textarea>
+      <button type="submit">{{ 'Atualizar avaliação' if minha else 'Enviar avaliação' }}</button>
+    </form>
+    {% if minha %}
+      <form method="post" action="{{ url_for('medicos.excluir_avaliacao', medico_id=medico.id) }}">
+        <button type="submit" class="secundario">Remover minha avaliação</button>
+      </form>
+    {% endif %}
+  {% elif not current_user.is_authenticated %}
+    <p><a href="{{ url_for('auth.login', next=request.path) }}">Entre</a> ou <a href="{{ url_for('auth.cadastro') }}">crie uma conta</a> para avaliar este médico.</p>
+  {% endif %}
+</section>
+
+<section>
+  <h2>O que os pacientes dizem</h2>
+  {% for a in avaliacoes %}
+    <article class="avaliacao">
+      <header>{{ estrelas(a.nota_geral) }} <span class="meta">{{ a.paciente.nome.split(' ')[0] }} · {{ a.atualizado_em|data_local }}</span></header>
+      {% if a.comentario %}<p>{{ a.comentario }}</p>{% endif %}
+    </article>
+  {% else %}
+    <p class="vazio">Este médico ainda não recebeu avaliações.</p>
+  {% endfor %}
+</section>
+{% endblock %}

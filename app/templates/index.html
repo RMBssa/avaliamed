@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_estrelas.html" import estrelas %}
+{% block titulo %}Encontre seu médico{% endblock %}
+{% block conteudo %}
+<section class="hero">
+  <h1>Encontre e avalie médicos</h1>
+  <p>Avaliações de pacientes reais sobre atendimento, pontualidade e clareza nas explicações.</p>
+  <form class="busca" method="get" action="{{ url_for('medicos.index') }}">
+    <input type="search" name="q" value="{{ termo }}" placeholder="Nome ou especialidade" aria-label="Buscar">
+    <select name="especialidade" aria-label="Especialidade">
+      <option value="">Todas as especialidades</option>
+      {% for e in especialidades %}<option {{ 'selected' if e == especialidade }}>{{ e }}</option>{% endfor %}
+    </select>
+    <select name="cidade" aria-label="Cidade">
+      <option value="">Todas as cidades</option>
+      {% for c in cidades %}<option {{ 'selected' if c == cidade }}>{{ c }}</option>{% endfor %}
+    </select>
+    <button type="submit">Buscar</button>
+  </form>
+</section>
+
+<section class="lista">
+  {% for medico, media, total in resultados %}
+    <a class="cartao" href="{{ url_for('medicos.detalhe', medico_id=medico.id) }}">
+      <div>
+        <h2>{{ medico.nome }}</h2>
+        <p class="meta">{{ medico.especialidade }} · {{ medico.cidade }} · CRM {{ medico.crm }}/{{ medico.uf }}</p>
+      </div>
+      <div class="nota">
+        {{ estrelas(media) }}
+        <small>{{ total }} {{ 'avaliação' if total == 1 else 'avaliações' }}</small>
+      </div>
+    </a>
+  {% else %}
+    <p class="vazio">Nenhum médico encontrado para esta busca.</p>
+  {% endfor %}
+</section>
+{% endblock %}

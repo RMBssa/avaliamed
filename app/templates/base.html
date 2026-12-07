@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block titulo %}AvaliaMed{% endblock %} · AvaliaMed</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topo">
+    <a class="marca" href="{{ url_for('medicos.index') }}">Avalia<span>Med</span></a>
+    <nav>
+      {% if current_user.is_authenticated %}
+        {% if current_user.is_admin %}
+          <a href="{{ url_for('admin.medicos') }}">Médicos</a>
+          <a href="{{ url_for('admin.moderacao') }}">Moderação</a>
+        {% endif %}
+        <span class="usuario">Olá, {{ current_user.nome.split(' ')[0] }}</span>
+        <a href="{{ url_for('auth.logout') }}">Sair</a>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Entrar</a>
+        <a class="botao" href="{{ url_for('auth.cadastro') }}">Criar conta</a>
+      {% endif %}
+    </nav>
+  </header>
+  <main class="conteudo">
+    {% with mensagens = get_flashed_messages(with_categories=true) %}
+      {% for categoria, msg in mensagens %}
+        <div class="alerta alerta-{{ categoria }}" role="status">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+    {% block conteudo %}{% endblock %}
+  </main>
+  <footer class="rodape">AvaliaMed v{{ versao }} · Projeto Integrador · Engenharia de Software · CEUB 2026/2</footer>
+</body>
+</html>

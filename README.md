@@ -25,30 +25,43 @@ python run.py                         # abre em http://localhost:5000
 
 Contas de demonstração criadas pelo `seed` (dados fictícios):
 
-| Perfil | E-mail | Senha |
-|---|---|---|
-| Administrador | `admin@avaliamed.local` | `admin12345` (mude com `AVALIAMED_ADMIN_SENHA`) |
-| Paciente | `lucas@demo.local`, `beatriz@demo.local`, `paulo@demo.local` | `paciente123` |
+| Perfil | E-mail |
+|---|---|
+| Administrador | `admin@avaliamed.local` |
+| Paciente | `lucas@demo.local`, `beatriz@demo.local`, `paulo@demo.local` |
+
+**As senhas não ficam no repositório.** O `seed` gera senhas aleatórias e as mostra **uma única vez**
+no terminal — anote-as. Para escolher as suas, defina antes `AVALIAMED_ADMIN_SENHA` e
+`AVALIAMED_DEMO_SENHA` (veja abaixo). Para recomeçar do zero, apague `instance/avaliamed.db` e rode o
+`seed` de novo.
 
 Verificação de saúde: <http://localhost:5000/health>
 
 ### Configuração (variáveis de ambiente)
 
-Veja [`.env.example`](.env.example). Nenhum segredo fica no código.
+Veja [`.env.example`](.env.example). Nenhum segredo fica no código (ADR-005).
 
 | Variável | Padrão | Uso |
 |---|---|---|
-| `AVALIAMED_SECRET_KEY` | valor inseguro de desenvolvimento | Assinatura da sessão — **obrigatório trocar em produção** |
+| `AVALIAMED_ENV` | `desenvolvimento` | Com `producao`, a aplicação **não sobe** sem `AVALIAMED_SECRET_KEY` |
+| `AVALIAMED_SECRET_KEY` | aleatória a cada execução (só em desenvolvimento) | Assina o cookie de sessão — **obrigatória em produção** |
 | `AVALIAMED_DATABASE_URL` | `sqlite:///avaliamed.db` (em `instance/`) | URL SQLAlchemy (PostgreSQL em produção) |
 | `AVALIAMED_LOG_LEVEL` | `INFO` | Nível de log |
-| `AVALIAMED_ADMIN_EMAIL` / `AVALIAMED_ADMIN_SENHA` | ver tabela acima | Usadas só pelo `seed` |
+| `AVALIAMED_ADMIN_EMAIL` | `admin@avaliamed.local` | E-mail do admin criado pelo `seed` |
+| `AVALIAMED_ADMIN_SENHA` / `AVALIAMED_DEMO_SENHA` | geradas aleatoriamente | Senhas do admin e dos pacientes demo criados pelo `seed` |
+
+Exemplo (PowerShell) para uma chave de produção:
+
+```powershell
+$env:AVALIAMED_ENV="producao"; $env:AVALIAMED_SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
+```
 
 > Windows: se os acentos aparecerem corrompidos no console (DEF-02), rode `$env:PYTHONIOENCODING="utf-8"`.
 
 ## Testes
 
 ```powershell
-pytest            # 66 testes + relatório de cobertura (atual: 99%)
+pytest            # 72 testes + relatório de cobertura (atual: 99%)
 ```
 
 O pipeline [`.github/workflows/ci.yml`](.github/workflows/ci.yml) roda a suíte a cada push e PR em

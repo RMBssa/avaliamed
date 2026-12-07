@@ -2,6 +2,15 @@
 
 Formato baseado em *Keep a Changelog*; versionamento semântico.
 
+## [1.0.1] — não publicada
+
+### Segurança
+- DEF-06: removidas a senha padrão do admin, a senha dos pacientes demo e a `SECRET_KEY` padrão. O `seed`
+  gera senhas aleatórias, e a aplicação não sobe com `AVALIAMED_ENV=producao` sem `AVALIAMED_SECRET_KEY` (ADR-005).
+
+### Adicionado
+- Aviso de dados fictícios no rodapé de todas as páginas.
+
 ## [1.0.0] — 2026-12
 
 ### Adicionado

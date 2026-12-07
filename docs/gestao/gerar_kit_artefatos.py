@@ -114,6 +114,9 @@ RISCOS = [
      "Mitigar: GitHub como fonte da verdade, CI em máquina limpa, requirements fixos", GERENTE, "CI vermelho em main", "Mitigado"),
     ("R-07", "Conhecimento concentrado em uma pessoa (bus factor = 1)", 3, 2,
      "Mitigar: README, ADRs, roteiro de retomada", GERENTE, "Terceiro não executa o sistema em 15 min só com o README", "Mitigado"),
+    ("R-08", "Credenciais ou SECRET_KEY padrão publicadas no repositório público permitem acesso de admin numa implantação", 2, 3,
+     "Evitar: seed com senhas aleatórias, produção não sobe sem chave, teste que proíbe segredos no código (ADR-005)", GERENTE,
+     "Teste test_def06_codigo_nao_contem_senhas_ou_chaves_padrao vermelho", "Mitigado"),
 ]
 
 COMUNICACAO = [
@@ -128,8 +131,8 @@ COMUNICACAO = [
 QUALIDADE = [
     ("Definição de Pronto (DoD)", "Código em branch + PR; testes novos; suíte verde no CI; cobertura >= 85%; teste exploratório do fluxo afetado; docs/ADR atualizados; cartão movido para Concluído"),
     ("Métrica: cobertura de linhas", "Meta >= 85% (gate no CI). Atual: 99%"),
-    ("Métrica: testes passando", "Meta 100%. Atual: 66/66"),
-    ("Métrica: defeitos abertos de severidade alta", "Meta 0 na release. Atual: 0 (DEF-05 corrigido)"),
+    ("Métrica: testes passando", "Meta 100%. Atual: 72/72"),
+    ("Métrica: defeitos abertos de severidade alta", "Meta 0 na release. Atual: 0 (DEF-05 e DEF-06 corrigidos)"),
     ("Métrica: tempo para retomada", "Meta: terceiro executa o sistema em <= 15 min só com o README"),
     ("Padrões", "PEP 8; Conventional Commits; GitHub Flow (main protegida, PR obrigatório)"),
 ]
